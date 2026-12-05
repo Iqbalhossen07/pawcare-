@@ -2,7 +2,7 @@ import type { SidebarNavItem } from "@/components/DashboardShell";
 
 export const ADMIN_NAV_ITEMS: SidebarNavItem[] = [
   { label: "Overview", icon: "/assets/09355.svg", href: "/dashboard/admin" },
-  { label: "User Management", icon: "/assets/47d11.svg", href: "/dashboard/admin#users" },
+  { label: "User Management", icon: "/assets/47d11.svg", href: "/dashboard/admin?view=users" },
   {
     label: "Rescue Case Management",
     icon: "/assets/ea480.svg",

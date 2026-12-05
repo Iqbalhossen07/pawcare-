@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 
 export interface SidebarNavItem {
   label: string;
@@ -34,6 +34,93 @@ const ROLE_SWITCHER_LINKS = [
   { label: "Admin (Adoptions)", href: "/dashboard/admin/adoptions" },
   { label: "Admin (Donations)", href: "/dashboard/admin/donations" },
 ];
+
+function SidebarNavList({
+  navItems,
+  activeKey,
+  onSelectKey,
+  onCloseMobile,
+}: {
+  navItems: SidebarNavItem[];
+  activeKey?: string;
+  onSelectKey?: (key: string) => void;
+  onCloseMobile: () => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const view = searchParams.get("view");
+  const fullPath = view ? `${pathname}?view=${view}` : pathname;
+
+  return (
+    <nav className="mt-6 px-4 space-y-2">
+      {navItems.map((item) => {
+        const isActive = item.href ? fullPath === item.href : activeKey === item.key;
+
+        const isOverview = item.label === "Overview";
+        const content = (
+          <>
+            {isOverview ? (
+              <svg
+                viewBox="0 0 24 24"
+                className="size-[22px] shrink-0"
+                aria-hidden="true"
+              >
+                <rect x="2" y="12" width="4" height="9" rx="1" fill="#facc15" />
+                <rect x="8" y="8" width="4" height="13" rx="1" fill="#4ade80" />
+                <rect x="14" y="4" width="4" height="17" rx="1" fill="#38bdf8" />
+                <rect x="20" y="10" width="2.5" height="11" rx="1" fill="#fb923c" />
+              </svg>
+            ) : (
+              <img
+                src={item.icon}
+                alt=""
+                className="size-[24px] shrink-0 object-contain"
+              />
+            )}
+            <span className="text-[16px] xl:text-[17px] font-medium whitespace-nowrap">
+              {item.label}
+            </span>
+          </>
+        );
+
+        if (item.href) {
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              onClick={onCloseMobile}
+              className={`flex items-center gap-3.5 rounded-[8px] px-4 py-2.5 transition-colors ${
+                isActive
+                  ? "bg-[#315e4f] text-white font-semibold"
+                  : "text-white/90 hover:bg-[#315e4f]/60"
+              }`}
+            >
+              {content}
+            </Link>
+          );
+        }
+
+        return (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => {
+              if (item.key && onSelectKey) onSelectKey(item.key);
+              onCloseMobile();
+            }}
+            className={`flex w-full items-center gap-3.5 rounded-[8px] px-4 py-2.5 text-left transition-colors cursor-pointer ${
+              isActive
+                ? "bg-[#315e4f] text-white font-semibold"
+                : "text-white/90 hover:bg-[#315e4f]/60"
+            }`}
+          >
+            {content}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 
 export default function DashboardShell({
   userName,
@@ -85,75 +172,14 @@ export default function DashboardShell({
             </button>
           </div>
 
-          <nav className="mt-6 px-4 space-y-2">
-            {navItems.map((item) => {
-              const isActive = item.href
-                ? pathname === item.href
-                : activeKey === item.key;
-
-              const isOverview = item.label === "Overview";
-              const content = (
-                <>
-                  {isOverview ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="size-[22px] shrink-0"
-                      aria-hidden="true"
-                    >
-                      <rect x="2" y="12" width="4" height="9" rx="1" fill="#facc15" />
-                      <rect x="8" y="8" width="4" height="13" rx="1" fill="#4ade80" />
-                      <rect x="14" y="4" width="4" height="17" rx="1" fill="#38bdf8" />
-                      <rect x="20" y="10" width="2.5" height="11" rx="1" fill="#fb923c" />
-                    </svg>
-                  ) : (
-                    <img
-                      src={item.icon}
-                      alt=""
-                      className="size-[24px] shrink-0 object-contain"
-                    />
-                  )}
-                  <span className="text-[16px] xl:text-[17px] font-medium whitespace-nowrap">
-                    {item.label}
-                  </span>
-                </>
-              );
-
-              if (item.href) {
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center gap-3.5 rounded-[8px] px-4 py-2.5 transition-colors ${
-                      isActive
-                        ? "bg-[#315e4f] text-white"
-                        : "text-white/90 hover:bg-[#315e4f]/60"
-                    }`}
-                  >
-                    {content}
-                  </Link>
-                );
-              }
-
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => {
-                    if (item.key && onSelectKey) onSelectKey(item.key);
-                    setSidebarOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-3.5 rounded-[8px] px-4 py-2.5 text-left transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-[#315e4f] text-white"
-                      : "text-white/90 hover:bg-[#315e4f]/60"
-                  }`}
-                >
-                  {content}
-                </button>
-              );
-            })}
-          </nav>
+          <Suspense fallback={<div className="mt-6 px-4 space-y-2" />}>
+            <SidebarNavList
+              navItems={navItems}
+              activeKey={activeKey}
+              onSelectKey={onSelectKey}
+              onCloseMobile={() => setSidebarOpen(false)}
+            />
+          </Suspense>
         </div>
 
         <div className="p-4 border-t border-white/15 space-y-2">

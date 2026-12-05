@@ -59,7 +59,7 @@ export default function Navbar() {
         </Link>
 
         {/* Center Nav Links */}
-        <nav className="hidden lg:flex items-center gap-7 xl:gap-9">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-5">
           {NAV_LINKS.map((item) => {
             const isActive =
               item.href === "/"
@@ -69,10 +69,10 @@ export default function Navbar() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`text-[17px] font-medium whitespace-nowrap transition-colors ${
+                className={`rounded-[8px] px-3.5 py-1.5 text-[16px] xl:text-[17px] whitespace-nowrap transition-colors ${
                   isActive
-                    ? "text-[#174638] font-semibold"
-                    : "text-[#34483a] hover:text-[#174638]"
+                    ? "bg-[#eaf0e7] font-semibold text-[#174638] border-b-2 border-[#234b36]"
+                    : "font-medium text-[#34483a] hover:bg-[#eaf0e7]/60 hover:text-[#174638]"
                 }`}
               >
                 {item.label}
@@ -118,17 +118,27 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#e5eae2] bg-white px-6 py-4 space-y-3">
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-[16px] font-medium text-[#34483a] hover:text-[#174638]"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <div className="lg:hidden border-t border-[#e5eae2] bg-white px-6 py-4 space-y-2">
+          {NAV_LINKS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : !item.href.includes("#") && pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block rounded-[8px] px-3 py-2 text-[16px] transition-colors ${
+                  isActive
+                    ? "bg-[#eaf0e7] font-semibold text-[#174638]"
+                    : "font-medium text-[#34483a] hover:bg-[#eaf0e7]/60 hover:text-[#174638]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <div className="pt-2 flex flex-wrap gap-2">
             <Link
               href="/donate"
